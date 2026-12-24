@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>爸妈手机扣费体检 — 小额扣款，积少成多</title>
+<meta name="description" content="把爸妈手机的账单粘进来，本地算清短剧、会员、自动续费一共扣了多少，给出关闭路径和退款话术。数据不上传。">
+<style>
+:root{--paper:#FBF6EC;--ink:#20242B;--muted:#6B6257;--line:#E3D8C4;--accent:#C73E2C;--card:#FFFDF8}
+*{box-sizing:border-box;margin:0}
+body{background:var(--paper);color:var(--ink);font:17px/1.65 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:680px;margin:0 auto;padding:32px 20px 64px}
+.kicker{font-size:12px;letter-spacing:.35em;color:var(--accent);font-weight:700}
+h1{font-family:"Noto Serif SC","Songti SC",serif;font-size:40px;line-height:1.15;letter-spacing:-.01em;margin:12px 0}
+h1 em{font-style:normal;color:var(--accent)}
+.sub{font-size:17px;color:var(--muted);max-width:34em}
+.rule{border:0;border-top:2px solid var(--ink);margin:28px 0 0;position:relative}
+.rule:after{content:"";position:absolute;left:0;right:0;top:3px;border-top:1px solid var(--ink)}
+h2{font-family:"Noto Serif SC","Songti SC",serif;font-size:22px;margin:40px 0 8px}
+p.note{font-size:14px;color:var(--muted)}
+textarea{width:100%;min-height:168px;margin-top:16px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--card);font:14px/1.7 ui-monospace,Menlo,monospace;color:var(--ink);resize:vertical}
+textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+.row{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
+button{font:inherit;font-weight:700;border-radius:999px;padding:14px 28px;min-height:52px;cursor:pointer;transition:transform .1s,background .15s}
+button:active{transform:scale(.98)}
+.primary{background:var(--accent);color:#fff;border:0}
+.ghost{background:transparent;color:var(--ink);border:1px solid var(--ink)}
+#result{display:none;margin-top:32px}
+.total{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px;position:relative;overflow:hidden}
+.total .lab{font-size:12px;letter-spacing:.3em;color:var(--muted)}
+.total .amt{font-family:"Noto Serif SC","Songti SC",serif;font-size:40px;font-variant-numeric:tabular-nums;line-height:1.2}
+.total .amt b{color:var(--accent)}
+.stamp{position:absolute;right:16px;top:16px;border:2px solid var(--accent);color:var(--accent);border-radius:6px;padding:2px 8px;font-size:12px;font-weight:700;transform:rotate(6deg)}
+table{width:100%;border-collapse:collapse;margin-top:16px;font-variant-numeric:tabular-nums}
+th{font-size:12px;letter-spacing:.2em;color:var(--muted);text-align:left;padding:8px 4px;border-bottom:2px solid var(--ink)}
+td{padding:12px 4px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:top}
+td.num,th.num{text-align:right;white-space:nowrap}
+.tag{display:inline-block;font-size:12px;border:1px solid var(--accent);color:var(--accent);border-radius:999px;padding:0 8px;margin-left:6px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.tabs button{padding:8px 18px;min-height:44px;font-size:14px;border:1px solid var(--line);background:var(--card);color:var(--muted)}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.steps{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 24px;font-size:14px}
+.steps li{margin:8px 0 8px 20px}
+.script{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;font-size:14px;margin-top:16px}
+.foot{margin-top:48px;font-size:12px;color:var(--muted);border-top:1px solid var(--line);padding-top:16px}
+.fade{animation:up .3s ease-out}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.fade{animation:none}button{transition:none}}
+@media(max-width:480px){h1{font-size:34px}.wrap{padding:24px 16px 48px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kicker">家庭账本 · 扣费体检</div>
+  <h1>爸妈手机里，<br>藏着多少<em>小额扣款</em>？</h1>
+  <p class="sub">短剧周卡 6.8 元、会员自动续费、免密支付——单笔不起眼，一年能扣掉几千。把账单粘进来，本地算清一共扣了多少，再一步步关掉、把钱要回来。</p>
+  <hr class="rule">
+
+  <h2>第一步 · 粘贴账单</h2>
+  <p class="note">打开爸妈手机的微信「我 → 服务 → 钱包 → 账单」或支付宝「我的 → 账单」，把扣款记录复制粘贴到下面。一行一笔也行，格式不讲究。数据只在你的手机里计算，不上传、不留存。</p>
+  <textarea id="input" placeholder="例：&#10;2026-11-03 风芒短剧 -6.8&#10;2026-11-10 风芒短剧 -19.9&#10;2026-11-17 快看短剧 -29.00"></textarea>
+  <div class="row">
+    <button class="primary" id="run">开始体检</button>
+    <button class="ghost" id="sample">先看虚构示例</button>
+  </div>
+  <p class="note" id="err" style="color:var(--accent);margin-top:12px"></p>
+
+  <section id="result">
+    <div class="total">
+      <div class="stamp">体检结果</div>
+      <div class="lab">共扣款</div>
+      <div class="amt" id="totalAmt"></div>
+      <p class="note" id="totalNote"></p>
+    </div>
+    <table><thead><tr><th>商户</th><th class="num">笔数</th><th class="num">合计</th><th class="num">折合每月</th></tr></thead>
+    <tbody id="tbody"></tbody></table>
+    <p class="note" style="margin-top:12px">标「疑似自动续费」的是同一商户反复小额扣款——先关掉它，再谈退款。金额以账单原文为准，这里只做加总和归类，不判定商家违规。</p>
+  </section>
+
+  <h2>第二步 · 关掉自动扣费</h2>
+  <p class="note">先止血，再维权。按爸妈手机用的渠道选一个，照着点：</p>
+  <div class="tabs" id="tabs">
+    <button data-k="wechat" class="on">微信支付</button>
+    <button data-k="alipay">支付宝</button>
+    <button data-k="apple">iPhone 订阅</button>
+    <button data-k="android">安卓应用商店</button>
+  </div>
+  <ol class="steps" id="steps"></ol>
+
+  <h2>第三步 · 把钱要回来</h2>
+  <p class="note">体检后自动生成一段话，复制发给商家客服或填进 12315 投诉。依据：《消费者权益保护法实施条例》第十条（自动续费须显著提醒）、《网络交易监督管理办法》第十八条（须消费者自主选择、提供简便取消方式）。</p>
+  <div class="script" id="script">先完成第一步体检，这里会生成针对扣款商户的退款话术。</div>
+  <div class="row"><button class="ghost" id="copyScript">复制这段话</button>
+  <button class="ghost" id="copyShare">复制转发文案</button></div>
+  <p class="note" id="copied" style="margin-top:12px"></p>
+
+  <h2>证据留好这四样</h2>
+  <ol class="steps">
+    <li>完整扣费账单截图（带商户名、金额、日期）</li>
+    <li>自动扣费/免密支付的签约记录截图</li>
+    <li>扣费前有没有收到提醒短信——没有也记下来</li>
+    <li>和客服的聊天记录</li>
+  </ol>
+  <p class="note" style="margin-top:12px">商家拒绝退款：打 12315 或在全国12315平台投诉；涉及微短剧的，可同时向广播电视主管部门反映。</p>
+
+  <div class="foot">
+    背景：2026 年 12 月 21 日北京日报调查，短剧小程序以免费为饵、虚拟币糊涂账、自动续费藏小字，有老人一年被扣 225 笔；黑猫投诉「自动续费」相关投诉超 29 万条（截至 2026 年 10 月 10 日，央广网报道）。本页是民间工具，不提供法律意见，退款结果由商家与监管部门决定。
+  </div>
+</div>
+<script>
+function parseBill(text){
+  var rows=[];
+  text.split(/\n+/).forEach(function(line){
+    line=line.trim(); if(!line) return;
+    var m=line.match(/-?\s*(\d+(?:\.\d{1,2})?)\s*元?\s*$/);
+    if(!m) m=line.match(/[-¥￥]\s*(\d+(?:\.\d{1,2})?)/);
+    if(!m) return;
+    var amt=parseFloat(m[1]); if(!(amt>0)||amt>100000) return;
+    var name=line.replace(m[0],"").replace(/\d{4}[-/年]\d{1,2}[-/月]\d{1,2}日?/g,"")
+      .replace(/\d{1,2}[-/月]\d{1,2}日?/g,"").replace(/[¥￥\-–—:：,，]/g," ").trim();
+    name=name.replace(/\s+/g," ")||"未命名商户";
+    var d=line.match(/(\d{4})[-/年](\d{1,2})[-/月](\d{1,2})/);
+    rows.push({name:name,amt:amt,date:d?new Date(+d[1],+d[2]-1,+d[3]):null});
+  });
+  return rows;
+}
+function summarize(rows){
+  var map={},total=0,dates=[];
+  rows.forEach(function(r){total+=r.amt;if(r.date)dates.push(r.date);
+    if(!map[r.name])map[r.name]={name:r.name,count:0,sum:0,amts:{}};
+    var g=map[r.name];g.count++;g.sum+=r.amt;g.amts[r.amt]=(g.amts[r.amt]||0)+1;});
+  var months=1;
+  if(dates.length>1){var span=(Math.max.apply(null,dates)-Math.min.apply(null,dates))/864e5;
+    months=Math.max(1,span/30.44);}
+  var groups=Object.keys(map).map(function(k){var g=map[k];
+    g.monthly=g.sum/months;
+    g.recurring=g.count>=3;
+    return g;}).sort(function(a,b){return b.sum-a.sum;});
+  return {total:total,count:rows.length,months:months,groups:groups};
+}
+function money(n){return "¥"+n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,",");}
+var GUIDES={
+ wechat:["打开微信，点右下角「我」","点「服务」→「钱包」","点「支付设置」→「自动续费」（有的版本叫「自动续费与免密支付」）","列表里逐个点开不认识的服务，选「关闭服务/关闭自动续费」并确认","回到「支付设置」，再进「免密支付」列表，同样逐个关闭","关完截图留存，下个月再看一眼账单有没有新扣款"],
+ alipay:["打开支付宝，点右下角「我的」","点右上角设置图标 →「支付设置」","点「免密支付/自动扣费」（有的版本叫「扣费服务」）","两个标签页都过一遍，逐个点开不认识的服务，选「关闭服务」并确认","关完截图留存，下个月核对账单"],
+ apple:["打开 iPhone「设置」，点最上面的姓名","点「订阅」","逐个点开不认识的订阅，点「取消订阅」并确认","取消后权益通常保留到本期结束，不会立刻失效"],
+ android:["打开手机自带「应用市场」，点「我的」","点右上角设置图标，找「支付设置」或「订阅管理」","进「自动续费管理」，逐个关闭不认识的订阅","华为/小米/OPPO/vivo 入口略有不同，找不到就回到微信或支付宝的扣款列表里关"]
+};
+var SAMPLE="2026-08-03 风芒短剧 -6.8\n2026-08-10 风芒短剧 -19.9\n2026-08-17 风芒短剧 -19.9\n2026-08-24 风芒短剧 -19.9\n2026-09-01 快看短剧 -9.9\n2026-09-08 快看短剧 -29.00\n2026-09-15 快看短剧 -29.00\n2026-09-22 快看短剧 -29.00\n2026-09-29 快看短剧 -29.00\n2026-10-05 某视频会员 -25.00\n2026-10-12 菜市场 -36.50";
+if(typeof document!=="undefined"){
+var $=function(id){return document.getElementById(id);};
+function renderSteps(k){$("steps").innerHTML=GUIDES[k].map(function(s){return "<li>"+s+"</li>";}).join("");}
+renderSteps("wechat");
+$("tabs").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
+  [].forEach.call($("tabs").children,function(x){x.classList.toggle("on",x===b);});
+  renderSteps(b.dataset.k);});
+function run(){
+  var rows=parseBill($("input").value);
+  if(!rows.length){$("err").textContent="没认出扣款记录。检查一下：一行一笔，带上商户名和金额，例如「2026-11-03 风芒短剧 -6.8」。";return;}
+  $("err").textContent="";
+  var s=summarize(rows);
+  $("totalAmt").innerHTML="<b>"+money(s.total)+"</b>";
+  $("totalNote").textContent="共 "+s.count+" 笔，涉及 "+s.groups.length+" 个商户"+
+    (s.months>1.2?"，账单跨度约 "+s.months.toFixed(1)+" 个月，折合每月约 "+money(s.total/s.months):"")+"。";
+  $("tbody").innerHTML=s.groups.map(function(g){
+    return "<tr><td>"+g.name.replace(/</g,"&lt;")+(g.recurring?'<span class="tag">疑似自动续费</span>':"")+
+    "</td><td class='num'>"+g.count+"</td><td class='num'>"+money(g.sum)+
+    "</td><td class='num'>"+money(g.monthly)+"</td></tr>";}).join("");
+  var top=s.groups[0];
+  $("script").textContent="您好。我家老人（"+top.count+" 笔、共 "+money(top.sum)+"）在「"+top.name+
+   "」被持续扣款，家人核查账单才发现。开通时未见显著的自动续费提示，扣费前也未收到有效提醒。"+
+   "依据《消费者权益保护法实施条例》第十条、《网络交易监督管理办法》第十八条，自动续费应显著提醒、由消费者自主选择并提供简便取消方式。"+
+   "现要求：1）立即关闭自动续费与免密扣款；2）退还上述全部扣款 "+money(top.sum)+"；3）书面回复处理结果。"+
+   "账单与签约记录截图已留存，如协商不成将向 12315 及主管部门投诉。";
+  var r=$("result");r.style.display="block";r.classList.remove("fade");void r.offsetWidth;r.classList.add("fade");
+  r.scrollIntoView({behavior:"smooth",block:"start"});
+}
+$("run").addEventListener("click",run);
+$("sample").addEventListener("click",function(){$("input").value=SAMPLE;run();
+  $("err").textContent="这是虚构示例数据，只演示算法；换成爸妈的真实账单再测。";});
+function copy(t,msg){function done(){$("copied").textContent=msg;}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){fallback();});}
+  else fallback();
+  function fallback(){var ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);
+    ta.select();try{document.execCommand("copy");done();}catch(e){$("copied").textContent="复制失败，请长按文本手动复制。";}
+    document.body.removeChild(ta);}}
+$("copyScript").addEventListener("click",function(){copy($("script").textContent,"已复制，粘贴给客服或 12315 即可。");});
+$("copyShare").addEventListener("click",function(){
+  copy("查一下爸妈手机：短剧周卡、会员自动续费单笔几块钱，一年能扣几千。把账单粘进这个页面，本地算清扣了多少、怎么关、怎么退，数据不上传。","转发文案已复制，发到家庭群吧。");});
+}
+</script>
+</body>
+</html>
